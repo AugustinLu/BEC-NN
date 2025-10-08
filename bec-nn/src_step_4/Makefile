@@ -7,7 +7,7 @@ OBJECTS = read_input_nnp2.o \
 
 MOD_FILES = #parameters.mod
 
-FC = ifort -O1 -shared-intel -mcmodel=large
+FC = gfortran -O2 -mcmodel=large -fstack-arrays
 
 #FFLAGS = -I/home/shimizu/intel/compilers_and_libraries_2018.1.163/linux/compiler/include
 FFLAGS = #-I/home/shimizu/intel/compilers_and_libraries_2018.1.163/linux/compiler/lib/intel64_lin
