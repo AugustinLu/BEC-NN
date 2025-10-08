@@ -1,4 +1,4 @@
-# NNP data preparation and training 
+# BEC-NN data preparation and training 
 
 ## Overview
 
@@ -9,7 +9,7 @@ For the training procedure used for energies and forces, see https://github.com/
 ## Build requirements
 - Compilers: GNU or Intel 
 - Packages/libraries: BLAS and MPI
-- Parallelism: Steps marked Multi core: Use MPI
+- Parallelism: Steps marked Multi core can be accelerated with MPI
 
 
 ## Quick build

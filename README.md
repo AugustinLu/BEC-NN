@@ -1,2 +1,2 @@
 # BEC-NN
-Neural network potentials for energy, forces and Born effective charge
+Neural network for Born effective charge prediction.
