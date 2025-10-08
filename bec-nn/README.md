@@ -4,6 +4,8 @@
 
 This repository contains source code, scripts, and Makefiles to prepare training data from VASP outputs, compute descriptors, train a neural-network for Born effective charge prediction, and produce a LAMMPS-compatible potential file.
 
+For the training procedure used for energies and forces, see https://github.com/shimizu00000/born-effective-charge-nn/.
+
 ## Build requirements
 - Compilers: GNU or Intel 
 - Packages/libraries: BLAS and MPI
