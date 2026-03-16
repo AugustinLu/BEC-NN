@@ -48,6 +48,11 @@ if(torch_cuda_FOUND OR TORCH_CUDA_LIBRARIES)
   set(CMAKE_EXE_LINKER_FLAGS \"\${CMAKE_EXE_LINKER_FLAGS} -ltorch_cuda -lcudart\")
   set(CMAKE_SHARED_LINKER_FLAGS \"\${CMAKE_SHARED_LINKER_FLAGS} -ltorch_cuda -lcudart\")
 endif()
+
+# Since we don't have a formal FindPackage configuration module inside cmake/Modules/,
+# CMake will ignore the package file regardless of 'make yes-USER-BPNN-TORCH'.
+# We explicitly append the file to LAMMPS' global compilation sources to guarantee inclusion.
+list(APPEND LAMMPS_SOURCES \${CMAKE_CURRENT_SOURCE_DIR}/src/pair_bpnn_torch.cpp)
 # -----------------------------------------------
 "
 
