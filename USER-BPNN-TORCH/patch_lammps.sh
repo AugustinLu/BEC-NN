@@ -33,11 +33,14 @@ endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Use the correct relative traversal to find LAMMPS's root directory from the cmake/ folder
+set(LAMMPS_ROOT_DIR \${CMAKE_CURRENT_LIST_DIR}/..)
+
 # Apply include and compile options explicitly only to the pair style source
 # file to prevent PyTorch's heavy macros from polluting LAMMPS internal headers
 # (like memory.h and force.h) and breaking the global compiler.
-set_property(SOURCE \${LAMMPS_SOURCE_DIR}/src/pair_bpnn_torch.cpp APPEND PROPERTY INCLUDE_DIRECTORIES \${TORCH_INCLUDE_DIRS})
-set_source_files_properties(\${LAMMPS_SOURCE_DIR}/src/pair_bpnn_torch.cpp PROPERTIES COMPILE_FLAGS \"\${TORCH_CXX_FLAGS}\")
+set_property(SOURCE \${LAMMPS_ROOT_DIR}/src/pair_bpnn_torch.cpp APPEND PROPERTY INCLUDE_DIRECTORIES \${TORCH_INCLUDE_DIRS})
+set_source_files_properties(\${LAMMPS_ROOT_DIR}/src/pair_bpnn_torch.cpp PROPERTIES COMPILE_FLAGS \"\${TORCH_CXX_FLAGS}\")
 
 # Inject PyTorch libraries into the execution target (the 'lmp' binary)
 # and the shared library target ('liblammps.so') without propagating include paths.
@@ -52,11 +55,13 @@ endif()
 # Since we don't have a formal FindPackage configuration module inside cmake/Modules/,
 # CMake will ignore the package file regardless of 'make yes-USER-BPNN-TORCH'.
 # We explicitly append the file to LAMMPS' global compilation sources to guarantee inclusion.
-list(APPEND LAMMPS_SOURCES \${LAMMPS_SOURCE_DIR}/src/pair_bpnn_torch.cpp)
+list(APPEND LAMMPS_SOURCES \${LAMMPS_ROOT_DIR}/src/pair_bpnn_torch.cpp)
 
 # And inject the pair style into the generated style_pair.h header
 # so LAMMPS registers the PairBPNNTorch class globally at runtime!
-file(APPEND \${CMAKE_CURRENT_BINARY_DIR}/styles/style_pair.h \"#include \\\"\${LAMMPS_SOURCE_DIR}/src/pair_bpnn_torch.h\\\"\\n\")
+# By using just \"pair_bpnn_torch.h\", GCC will automatically find it inside LAMMPS's
+# generic include paths (-I.../src/) during the build of force.cpp.
+file(APPEND \${CMAKE_CURRENT_BINARY_DIR}/styles/style_pair.h \"#include \\\"pair_bpnn_torch.h\\\"\\n\")
 # -----------------------------------------------
 "
 
