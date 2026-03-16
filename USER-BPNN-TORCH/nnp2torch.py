@@ -81,6 +81,9 @@ class FastBPNN(nn.Module):
         self.cutoff = float(data['cutoff_distance'])
         self.register_buffer('cutoff_sq', torch.tensor(self.cutoff**2, dtype=torch.float64))
 
+        self.eforce_z = float(data.get('eforce_z', 1.0))
+        self.register_buffer('eforce_z_tensor', torch.tensor(self.eforce_z, dtype=torch.float64))
+
         # Output offsets for G features
         self.n_g2_aa = data['num_g2_a_a']
         self.n_g2_ab = data['num_g2_a_b']
@@ -453,8 +456,9 @@ class FastBPNN(nn.Module):
         # A LAMMPS ML potential pair style typically needs to sum energy ONLY for local atoms:
         # We can pass `nlocal` as an argument.
 
-        # We sum ONLY the energy of local atoms
-        return torch.sum(E[:nlocal])
+        # We sum ONLY the energy of local atoms and scale by eforce_z if present
+        # eforce_z scales the gradients natively.
+        return torch.sum(E[:nlocal]) * self.eforce_z_tensor
 
 if __name__ == '__main__':
     if len(sys.argv) != 3:

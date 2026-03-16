@@ -1,0 +1,427 @@
+22c22
+< #include "pair_nnp2v.h"
+---
+> #include "pair_nnp2v_vf.h"
+42c42
+< PairNNP2v::PairNNP2v(LAMMPS *lmp) : Pair(lmp)
+---
+> PairNNP2v_vf::PairNNP2v_vf(LAMMPS *lmp) : Pair(lmp)
+79,81c79,81
+<   lambda5_a_aa = NULL;
+<   lambda5_a_ab = NULL;
+<   lambda5_a_bb = NULL;
+---
+>   R_s_a_aa = NULL;
+>   R_s_a_ab = NULL;
+>   R_s_a_bb = NULL;
+95,97c95,97
+<   lambda5_b_aa = NULL;
+<   lambda5_b_ab = NULL;
+<   lambda5_b_bb = NULL;
+---
+>   R_s_b_aa = NULL;
+>   R_s_b_ab = NULL;
+>   R_s_b_bb = NULL;
+156c156
+< PairNNP2v::~PairNNP2v()
+---
+> PairNNP2v_vf::~PairNNP2v_vf()
+200,205c200,205
+<   memory->destroy(lambda5_a_aa);
+<   memory->destroy(lambda5_a_ab);
+<   memory->destroy(lambda5_a_bb);
+<   memory->destroy(lambda5_b_aa);
+<   memory->destroy(lambda5_b_ab);
+<   memory->destroy(lambda5_b_bb);
+---
+>   memory->destroy(R_s_a_aa);
+>   memory->destroy(R_s_a_ab);
+>   memory->destroy(R_s_a_bb);
+>   memory->destroy(R_s_b_aa);
+>   memory->destroy(R_s_b_ab);
+>   memory->destroy(R_s_b_bb);
+269c269
+< void PairNNP2v::compute(int eflag, int vflag)
+---
+> void PairNNP2v_vf::compute(int eflag, int vflag)
+271c271
+<   int i,j,k,n,ii,jj,kk,inum,jnum;
+---
+>   int i,j,k,n,ii,jj,kk,nn,inum,jnum;
+296d295
+<
+414c413
+<                 eta2_a_a, rs2_a_a);
+---
+>                 eta2_a_a, rs2_a_a);
+417c416
+<         else if(jtype == 1) {
+---
+>         else if(jtype == 1) {
+422c421
+<                 eta2_a_b, rs2_a_b);
+---
+>                 eta2_a_b, rs2_a_b);
+425d423
+<       // B-
+428c426
+<         if(jtype == 0) {
+---
+>         if(jtype == 0) {
+433c431
+<                 eta2_b_a, rs2_b_a);
+---
+>                 eta2_b_a, rs2_b_a);
+436c434
+<         else if(jtype == 1) {
+---
+>         else if(jtype == 1) {
+441c439
+<                 eta2_b_b, rs2_b_b);
+---
+>                 eta2_b_b, rs2_b_b);
+463c461
+<                   eta5_a_aa,lambda5_a_aa,zeta5_a_aa);
+---
+>                   eta5_a_aa,R_s_a_aa,zeta5_a_aa);
+472c470
+<                   eta5_a_ab,lambda5_a_ab,zeta5_a_ab);
+---
+>                   eta5_a_ab,R_s_a_ab,zeta5_a_ab);
+481c479
+<                   eta5_a_bb,lambda5_a_bb,zeta5_a_bb);
+---
+>                   eta5_a_bb,R_s_a_bb,zeta5_a_bb);
+495c493
+<                   eta5_b_aa,lambda5_b_aa,zeta5_b_aa);
+---
+>                   eta5_b_aa,R_s_b_aa,zeta5_b_aa);
+504c502
+<                   eta5_b_ab,lambda5_b_ab,zeta5_b_ab);
+---
+>                   eta5_b_ab,R_s_b_ab,zeta5_b_ab);
+513c511
+<                   eta5_b_bb,lambda5_b_bb,zeta5_b_bb);
+---
+>                   eta5_b_bb,R_s_b_bb,zeta5_b_bb);
+538c536
+<     if (evflag) ev_tally_full(i,2.0*evdwl,0.0,0.0,0.0,0.0,0.0);
+---
+>     if (evflag) ev_tally_full(i,0.0,0.0,0.0,0.0,0.0,0.0);
+557c555
+<     f[i][0] += fx; f[i][1] += fy; f[i][2] += fz;
+---
+>     f[i][0] += fx * eforce_z; f[i][1] += fy * eforce_z; f[i][2] += fz * eforce_z;
+579c577
+<       f[j][0] += fx; f[j][1] += fy; f[j][2] += fz;
+---
+>       f[j][0] += fx * eforce_z; f[j][1] += fy * eforce_z; f[j][2] += fz * eforce_z;
+620c618
+< void PairNNP2v::allocate()
+---
+> void PairNNP2v_vf::allocate()
+636c634
+< void PairNNP2v::settings(int narg, char **/*arg*/)
+---
+> void PairNNP2v_vf::settings(int narg, char **/*arg*/)
+647c645
+< void PairNNP2v::coeff(int narg, char **arg)
+---
+> void PairNNP2v_vf::coeff(int narg, char **arg)
+722c720
+< void PairNNP2v::init_style()
+---
+> void PairNNP2v_vf::init_style()
+744c742
+< double PairNNP2v::init_one(int i, int j)
+---
+> double PairNNP2v_vf::init_one(int i, int j)
+756c754
+< void PairNNP2v::read_file(char *file)
+---
+> void PairNNP2v_vf::read_file(char *file)
+813a812,816
+>       else if (strcmp(mojiretsu,"eforce_z") == 0) {
+>         mojiretsu = strtok(NULL," \t\n\r\f");
+>         if(mojiretsu == NULL) return;
+>         eforce_z = atof(mojiretsu);
+>       }
+1051c1054
+<         lambda5_a_aa = new double[ g_a[2] ];
+---
+>         R_s_a_aa = new double[ g_a[2] ];
+1056c1059
+<           lambda5_a_aa[i] = atof( suji[4*i+3] );
+---
+>           R_s_a_aa[i] = atof( suji[4*i+3] );
+1099c1102
+<         lambda5_a_ab = new double[ g_a[3] ];
+---
+>         R_s_a_ab = new double[ g_a[3] ];
+1104c1107
+<           lambda5_a_ab[i] = atof( suji[4*i+3] );
+---
+>           R_s_a_ab[i] = atof( suji[4*i+3] );
+1147c1150
+<         lambda5_a_bb = new double[ g_a[4] ];
+---
+>         R_s_a_bb = new double[ g_a[4] ];
+1152c1155
+<           lambda5_a_bb[i] = atof( suji[4*i+3] );
+---
+>           R_s_a_bb[i] = atof( suji[4*i+3] );
+1283c1286
+<         lambda5_b_aa = new double[ g_b[2] ];
+---
+>         R_s_b_aa = new double[ g_b[2] ];
+1288c1291
+<           lambda5_b_aa[i] = atof( suji[4*i+3] );
+---
+>           R_s_b_aa[i] = atof( suji[4*i+3] );
+1331c1334
+<         lambda5_b_ab = new double[ g_b[3] ];
+---
+>         R_s_b_ab = new double[ g_b[3] ];
+1336c1339
+<           lambda5_b_ab[i] = atof( suji[4*i+3] );
+---
+>           R_s_b_ab[i] = atof( suji[4*i+3] );
+1379c1382
+<         lambda5_b_bb = new double[ g_b[4] ];
+---
+>         R_s_b_bb = new double[ g_b[4] ];
+1384c1387
+<           lambda5_b_bb[i] = atof( suji[4*i+3] );
+---
+>           R_s_b_bb[i] = atof( suji[4*i+3] );
+2373c2376
+< void PairNNP2v::setup_params()
+---
+> void PairNNP2v_vf::setup_params()
+2384c2387
+< void PairNNP2v::sf_g2(int i, int j, double rij,
+---
+> void PairNNP2v_vf::sf_g2(int i, int j, double rij,
+2400,2401c2403,2404
+<     g2_const_1 = exp( -eta2[ig2] * pow(rij - rs2[ig2], 2.0) );
+<     g2[ig2] += g2_const_1 * fc1;
+---
+>     g2_const_1 = exp( -eta2[ig2] * (rij - rs2[ig2]) * (rij - rs2[ig2]) );
+>     g2[ig2] += g2_const_1 * fc1 * (z1 - z2) * inv_rij;
+2404c2407,2409
+<     g2_const_d = -( eta2[ig2] * (rij - rs2[ig2]) * fc2 ) - sin1;
+---
+>     g2_const_d = -2.0 * eta2[ig2] * (rij - rs2[ig2]) * fc1 * (z1 - z2) * inv_rij
+>                  - sin1 * (z1 - z2) * inv_rij - (z1 - z2) * fc1 * inv_rij * inv_rij;
+>     //g2_const_d = -( eta2[ig2] * (rij - rs2[ig2]) * fc2 ) - sin1;
+2413c2418
+<     g2_const_z = g2_const_2 * (z1 - z2);
+---
+>     g2_const_z = g2_const_2 * (z1 - z2) + g2_const_1 * fc1 * inv_rij;
+2432c2437
+< double PairNNP2v::fc(double rij)
+---
+> double PairNNP2v_vf::fc(double rij)
+2439c2444
+< double PairNNP2v::fc_deriv(double rij, double xi, double xj)
+---
+> double PairNNP2v_vf::fc_deriv(double rij, double xi, double xj)
+2447c2452
+< void PairNNP2v::sf_g5(int i, int j, int k, double rij, double rik,
+---
+> void PairNNP2v_vf::sf_g5(int i, int j, int k, double rij, double rik,
+2452c2457
+<                      double *(&eta5), double *(&lambda5), double *(&zeta5) )
+---
+>                      double *(&eta5), double *(&R_s), double *(&zeta5) )
+2453a2459
+>   double inv_rij, inv_rik;
+2461c2467
+<   double g5_const_1, g5_const_2;
+---
+>   double g5_const_0, g5_const_1, g5_const_2, g5_const_3;
+2464,2467d2469
+<   double g5_const_3,g5_const_4,g5_const_5,g5_const_6,g5_const_7,g5_const_8;
+<   double g5_const_x0,g5_const_y0,g5_const_z0;
+<   double g5_const_x1,g5_const_y1,g5_const_z1;
+<   double g5_const_x2,g5_const_y2,g5_const_z2;
+2484,2485c2486,2487
+<   rij_p2 = pow(rij, 2.0);
+<   rik_p2 = pow(rik, 2.0);
+---
+>   rij_p2 = rij * rij;
+>   rik_p2 = rik * rik;
+2487,2488c2489,2490
+<   rij_p3 = pow(rij, 3.0);
+<   rik_p3 = pow(rik, 3.0);
+---
+>   rij_p3 = rij * rij * rij;
+>   rik_p3 = rik * rik * rik;
+2493a2496,2497
+>   inv_rij = 1.0 / rij;
+>   inv_rik = 1.0 / rik;
+2548c2552
+<     exp_ij_ik = exp( -eta5[ig5] * ( rij_p2 + rik_p2 ) );
+---
+>     exp_ij_ik = exp( -eta5[ig5] * ( ((rij + rik) * 0.5 - R_s[ig5]) * ((rij + rik) * 0.5 - R_s[ig5]) ) );
+2550,2571d2553
+<
+<     g5_const_8 = 1.0 + lambda5[ig5] * theta_ijk;
+<     g5_const_1 = pow( g5_const_8, zeta5[ig5] );
+<     g5_const_2 = pow( g5_const_8, zeta5[ig5] - 1.0 );
+<     g5_const_7 = g5_const_1 * exp_ij_ik;
+<
+<     g5[ig5] += g5_const_7 * fc_ij_ik;
+<
+<     g5_const_3 = exp_ij_ik * fc_ij_ik;
+<     g5_const_4 = g5_const_2 * g5_const_3;
+<
+<     g5_const_x0 = g5_const_4 * theta_ijk_dx;
+<     g5_const_y0 = g5_const_4 * theta_ijk_dy;
+<     g5_const_z0 = g5_const_4 * theta_ijk_dz;
+<
+<     g5_const_x1 = g5_const_4 * theta_ijk_dx1;
+<     g5_const_y1 = g5_const_4 * theta_ijk_dy1;
+<     g5_const_z1 = g5_const_4 * theta_ijk_dz1;
+<
+<     g5_const_x2 = g5_const_4 * theta_ijk_dx2;
+<     g5_const_y2 = g5_const_4 * theta_ijk_dy2;
+<     g5_const_z2 = g5_const_4 * theta_ijk_dz2;
+2573,2574c2555,2561
+<     g5_const_5 = zeta5[ig5] * lambda5[ig5];
+<     g5_const_6 = -2.0 * g5_const_1 * eta5[ig5] * g5_const_3;
+---
+>     g5_const_0 = 1.0 + theta_ijk;
+>     g5_const_1 = pow( g5_const_0, zeta5[ig5] );
+>     g5_const_2 = pow( g5_const_0, zeta5[ig5] - 1.0 );
+>     g5_const_3 = (z1 - z2) + (z1 -z3);
+>
+>     g5[ig5] += g5_const_1 * g5_const_3 * exp_ij_ik * fc_ij_ik;
+>
+2577,2585c2564,2594
+<     g5_deriv[i][0][ig5] +=   g5_const_5 * g5_const_x0
+<                            - g5_const_6 * ( rij_v[0] + rik_v[0] )
+<                            + g5_const_7 * g5_const_x;
+<     g5_deriv[i][1][ig5] +=   g5_const_5 * g5_const_y0
+<                            - g5_const_6 * ( rij_v[1] + rik_v[1] )
+<                            + g5_const_7 * g5_const_y;
+<     g5_deriv[i][2][ig5] +=   g5_const_5 * g5_const_z0
+<                            - g5_const_6 * ( rij_v[2] + rik_v[2] )
+<                            + g5_const_7 * g5_const_z;
+---
+>     g5_deriv[i][0][ig5] +=   zeta5[ig5] * g5_const_2 * theta_ijk_dx * exp_ij_ik * fc_ij_ik * g5_const_3
+>                            + g5_const_1 * g5_const_3
+>                            * ( -eta5[ig5] * exp_ij_ik
+>                               * (
+>                                 (x1 - x2) * (rij + rik - 2.0 * R_s[ig5]) * inv_rij
+>                               + (x1 - x3) * (rij + rik - 2.0 * R_s[ig5]) * inv_rik
+>                                 )
+>                               * fc_ij_ik
+>                               + exp_ij_ik * g5_const_x
+>                              );
+>     g5_deriv[i][1][ig5] +=   zeta5[ig5] * g5_const_2 * theta_ijk_dy * exp_ij_ik * fc_ij_ik * g5_const_3
+>                            + g5_const_1 * g5_const_3
+>                            * ( -eta5[ig5] * exp_ij_ik
+>                               * (
+>                                 (y1 - y2) * (rij + rik - 2.0 * R_s[ig5]) * inv_rij
+>                               + (y1 - y3) * (rij + rik - 2.0 * R_s[ig5]) * inv_rik
+>                                 )
+>                               * fc_ij_ik
+>                               + exp_ij_ik * g5_const_y
+>                              );
+>     g5_deriv[i][2][ig5] +=   zeta5[ig5] * g5_const_2 * theta_ijk_dz * exp_ij_ik * fc_ij_ik * g5_const_3
+>                            + g5_const_1 * g5_const_3
+>                            * ( -eta5[ig5] * exp_ij_ik
+>                               * (
+>                                 (z1 - z2) * (rij + rik - 2.0 * R_s[ig5]) * inv_rij
+>                               + (z1 - z3) * (rij + rik - 2.0 * R_s[ig5]) * inv_rik
+>                                 )
+>                               * fc_ij_ik
+>                               + exp_ij_ik * g5_const_z
+>                              )
+>                            + 2.0 * g5_const_1 * exp_ij_ik * fc_ij_ik;
+2588,2596c2597,2615
+<     g5_deriv[j][0][ig5] +=   g5_const_5 * g5_const_x1
+<                            + g5_const_6 * rij_v[0]
+<                            - g5_const_7 * fc_dx12 * fc2;
+<     g5_deriv[j][1][ig5] +=   g5_const_5 * g5_const_y1
+<                            + g5_const_6 * rij_v[1]
+<                            - g5_const_7 * fc_dy12 * fc2;
+<     g5_deriv[j][2][ig5] +=   g5_const_5 * g5_const_z1
+<                            + g5_const_6 * rij_v[2]
+<                            - g5_const_7 * fc_dz12 * fc2;
+---
+>     g5_deriv[j][0][ig5] +=   zeta5[ig5] * g5_const_2 * theta_ijk_dx1 * exp_ij_ik * fc_ij_ik * g5_const_3
+>                            + g5_const_1 * g5_const_3
+>                            * ( -eta5[ig5] * exp_ij_ik
+>                               * (x2 - x1) * (rij + rik - 2.0 * R_s[ig5]) * inv_rij * fc_ij_ik
+>                               - exp_ij_ik * fc_dx12 * fc2
+>                              );
+>     g5_deriv[j][1][ig5] +=   zeta5[ig5] * g5_const_2 * theta_ijk_dy1 * exp_ij_ik * fc_ij_ik * g5_const_3
+>                            + g5_const_1 * g5_const_3
+>                            * ( -eta5[ig5] * exp_ij_ik
+>                               * (y2 - y1) * (rij + rik - 2.0 * R_s[ig5]) * inv_rij * fc_ij_ik
+>                               - exp_ij_ik * fc_dy12 * fc2
+>                              );
+>     g5_deriv[j][2][ig5] +=   zeta5[ig5] * g5_const_2 * theta_ijk_dz1 * exp_ij_ik * fc_ij_ik * g5_const_3
+>                            + g5_const_1 * g5_const_3
+>                            * ( -eta5[ig5] * exp_ij_ik
+>                               * (z2 - z1) * (rij + rik - 2.0 * R_s[ig5]) * inv_rij * fc_ij_ik
+>                               - exp_ij_ik * fc_dz12 * fc2
+>                              )
+>                            - g5_const_1 * exp_ij_ik * fc_ij_ik;
+2599,2610c2618,2638
+<     g5_deriv[k][0][ig5] +=   g5_const_5 * g5_const_x2
+<                            + g5_const_6 * rik_v[0]
+<                            - g5_const_7 * fc_dx13 * fc1;
+<
+<     g5_deriv[k][1][ig5] +=   g5_const_5 * g5_const_y2
+<                            + g5_const_6 * rik_v[1]
+<                            - g5_const_7 * fc_dy13 * fc1;
+<
+<     g5_deriv[k][2][ig5] +=   g5_const_5 * g5_const_z2
+<                            + g5_const_6 * rik_v[2]
+<                            - g5_const_7 * fc_dz13 * fc1;
+<
+---
+>     g5_deriv[k][0][ig5] +=   zeta5[ig5] * g5_const_2 * theta_ijk_dx2 * exp_ij_ik * fc_ij_ik * g5_const_3
+>                            + g5_const_1 * g5_const_3
+>                            * ( -eta5[ig5] * exp_ij_ik
+>                               * (x3 - x1) * (rij + rik - 2.0 * R_s[ig5]) * inv_rik * fc_ij_ik
+>                               - exp_ij_ik * fc_dx13 * fc1
+>                              );
+>
+>     g5_deriv[k][1][ig5] +=   zeta5[ig5] * g5_const_2 * theta_ijk_dy2 * exp_ij_ik * fc_ij_ik * g5_const_3
+>                            + g5_const_1 * g5_const_3
+>                            * ( -eta5[ig5] * exp_ij_ik
+>                               * (y3 - y1) * (rij + rik - 2.0 * R_s[ig5]) * inv_rik * fc_ij_ik
+>                               - exp_ij_ik * fc_dy13 * fc1
+>                              );
+>
+>     g5_deriv[k][2][ig5] +=   zeta5[ig5] * g5_const_2 * theta_ijk_dz2 * exp_ij_ik * fc_ij_ik * g5_const_3
+>                            + g5_const_1 * g5_const_3
+>                            * ( -eta5[ig5] * exp_ij_ik
+>                               * (z3 - z1) * (rij + rik - 2.0 * R_s[ig5]) * inv_rik * fc_ij_ik
+>                               - exp_ij_ik * fc_dz13 * fc1
+>                              )
+>                            - g5_const_1 * exp_ij_ik * fc_ij_ik;
+2618c2646
+< void PairNNP2v::hdnnp_e_a(double *(&g2_a_a),  int num_g2_a_a,
+---
+> void PairNNP2v_vf::hdnnp_e_a(double *(&g2_a_a),  int num_g2_a_a,
+2758c2786
+< void PairNNP2v::hdnnp_f_a(double ***(&g2_deriv_a_a),  int num_g2_a_a,
+---
+> void PairNNP2v_vf::hdnnp_f_a(double ***(&g2_deriv_a_a),  int num_g2_a_a,
+2873c2901
+< void PairNNP2v::hdnnp_e_b(double *(&g2_b_a),  int num_g2_b_a,
+---
+> void PairNNP2v_vf::hdnnp_e_b(double *(&g2_b_a),  int num_g2_b_a,
+3011c3039
+< void PairNNP2v::hdnnp_f_b(double ***(&g2_deriv_b_a),  int num_g2_b_a,
+---
+> void PairNNP2v_vf::hdnnp_f_b(double ***(&g2_deriv_b_a),  int num_g2_b_a,
+3127c3155
+< void PairNNP2v::arraynnp()
+---
+> void PairNNP2v_vf::arraynnp()
