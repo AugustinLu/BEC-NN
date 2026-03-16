@@ -26,10 +26,17 @@ cd /path/to/lammps/src
 make yes-USER-BPNN-TORCH
 ```
 
-3. Configure CMake with the path to PyTorch:
+3. Ensure PyTorch's MKL dependencies are present in your Conda environment:
+```bash
+conda install mkl-include -c defaults
+```
+
+4. Configure CMake with the path to PyTorch and MKL:
 ```bash
 cd ../build
-cmake ../cmake -DCMAKE_PREFIX_PATH=`python -c 'import torch;print(torch.utils.cmake_prefix_path)'`
+cmake ../cmake \
+      -DCMAKE_PREFIX_PATH=`python -c 'import torch;print(torch.utils.cmake_prefix_path)'` \
+      -DMKL_INCLUDE_DIR=$CONDA_PREFIX/include
 make -j
 ```
 
