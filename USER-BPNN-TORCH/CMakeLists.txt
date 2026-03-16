@@ -10,21 +10,19 @@ endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Add headers and compile options to liblammps
-target_include_directories(lammps PUBLIC "${TORCH_INCLUDE_DIRS}")
-target_compile_options(lammps PUBLIC "${TORCH_CXX_FLAGS}")
-target_link_libraries(lammps PUBLIC "${TORCH_LIBRARIES}")
+# Instead of using TARGET properties on lammps/lmp which are complex due to LAMMPS' CMake structure,
+# we directly inject PyTorch flags into the global CMake variables. This guarantees all targets
+# (including the final `lmp` executable) receive the necessary include and link flags.
 
-# Add the same headers and compile options to lmp executable
-if(TARGET lmp)
-  target_include_directories(lmp PUBLIC "${TORCH_INCLUDE_DIRS}")
-  target_compile_options(lmp PUBLIC "${TORCH_CXX_FLAGS}")
-  target_link_libraries(lmp PUBLIC "${TORCH_LIBRARIES}")
-endif()
+include_directories(${TORCH_INCLUDE_DIRS})
+link_directories(${TORCH_INSTALL_PREFIX}/lib)
 
-# We need to manually set the RPATH for PyTorch libraries so they are found at runtime
-get_filename_component(TORCH_LIB_DIR "${TORCH_INSTALL_PREFIX}/lib" ABSOLUTE)
-set_property(TARGET lammps APPEND PROPERTY BUILD_RPATH "${TORCH_LIB_DIR}")
-if(TARGET lmp)
-  set_property(TARGET lmp APPEND PROPERTY BUILD_RPATH "${TORCH_LIB_DIR}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS}")
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,-rpath,${TORCH_INSTALL_PREFIX}/lib -ltorch -ltorch_cpu -lc10")
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-rpath,${TORCH_INSTALL_PREFIX}/lib -ltorch -ltorch_cpu -lc10")
+
+# If CUDA is active in Torch, link CUDA libraries as well
+if(torch_cuda_FOUND OR TORCH_CUDA_LIBRARIES)
+  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -ltorch_cuda -lcudart")
+  set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -ltorch_cuda -lcudart")
 endif()
