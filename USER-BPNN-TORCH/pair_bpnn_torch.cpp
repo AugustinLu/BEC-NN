@@ -5,6 +5,8 @@
 ------------------------------------------------------------------------- */
 
 #include "pair_bpnn_torch.h"
+#include <torch/torch.h>
+#include <torch/script.h>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -37,6 +39,7 @@ PairBPNNTorch::PairBPNNTorch(class LAMMPS *lmp) : Pair(lmp)
   map = nullptr;
 
   cutmax = 0.0;
+  module_ptr = nullptr;
   module_loaded = 0;
   nlocal_max = 0;
 }
@@ -51,6 +54,11 @@ PairBPNNTorch::~PairBPNNTorch()
     delete [] map;
     for (int i = 0; i < nelements; i++) delete [] elements[i];
     delete [] elements;
+  }
+
+  if (module_ptr) {
+    auto m = static_cast<torch::jit::script::Module*>(module_ptr);
+    delete m;
   }
 }
 
@@ -133,9 +141,11 @@ void PairBPNNTorch::compute(int eflag, int vflag)
     memcpy(edge_index[1].data_ptr(), edge_dst.data(), edge_dst.size() * sizeof(int64_t));
   }
 
+  auto m = static_cast<torch::jit::script::Module*>(module_ptr);
+
   // Move to GPU if available (assuming model is on GPU)
-  auto params_begin = module.parameters().begin();
-  if (params_begin != module.parameters().end()) {
+  auto params_begin = m->parameters().begin();
+  if (params_begin != m->parameters().end()) {
     torch::Device device = (*params_begin).device();
     coords_tensor = coords_tensor.to(device);
     types_tensor = types_tensor.to(device);
@@ -150,7 +160,7 @@ void PairBPNNTorch::compute(int eflag, int vflag)
   inputs.push_back((int64_t)nlocal);
 
   // Forward pass
-  torch::Tensor energy_tensor = module.forward(inputs).toTensor();
+  torch::Tensor energy_tensor = m->forward(inputs).toTensor();
 
   // Backward pass to get forces
   energy_tensor.backward();
@@ -252,14 +262,16 @@ void PairBPNNTorch::coeff(int narg, char **arg)
 
 void PairBPNNTorch::read_file(char *file)
 {
+  torch::jit::script::Module *m = new torch::jit::script::Module();
+
   if (comm->me == 0) {
     try {
-      module = torch::jit::load(file);
+      *m = torch::jit::load(file);
       module_loaded = 1;
 
       // Attempt to move to GPU
       if (torch::cuda::is_available()) {
-        module.to(torch::kCUDA);
+        m->to(torch::kCUDA);
       }
     }
     catch (const c10::Error& e) {
@@ -269,30 +281,33 @@ void PairBPNNTorch::read_file(char *file)
 
   // Wait for rank 0 to finish loading
   MPI_Bcast(&module_loaded,1,MPI_INT,0,world);
-  if (!module_loaded) error->all(FLERR,"Error loading PyTorch model");
+  if (!module_loaded) {
+    delete m;
+    error->all(FLERR,"Error loading PyTorch model");
+  }
 
-  // If rank > 0, we must also load it, but since we are focusing on single GPU,
-  // typically only rank 0 would load it or all ranks load it.
-  // If we are doing single-GPU / single-MPI rank for simplicity, it's fine.
-  // Let's have all ranks load it to prevent crash if someone runs `mpirun -np 2`.
+  // If rank > 0, we must also load it
   if (comm->me != 0) {
     try {
-      module = torch::jit::load(file);
+      *m = torch::jit::load(file);
       if (torch::cuda::is_available()) {
-        module.to(torch::kCUDA);
+        m->to(torch::kCUDA);
       }
     }
     catch (const c10::Error& e) {
+      delete m;
       error->one(FLERR,"Error loading PyTorch model on rank > 0");
     }
   }
 
   try {
-    auto attr = module.attr("cutoff").toDouble();
+    auto attr = m->attr("cutoff").toDouble();
     cutmax = attr;
   } catch (...) {
     cutmax = 7.0; // Fallback
   }
+
+  module_ptr = static_cast<void*>(m);
 }
 
 /* ---------------------------------------------------------------------- */

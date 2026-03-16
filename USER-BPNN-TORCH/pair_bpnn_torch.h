@@ -15,8 +15,15 @@ PairStyle(bpnn/torch,PairBPNNTorch)
 
 #include "pair.h"
 
-#include <torch/torch.h>
-#include <torch/script.h>
+// Forward declaration of PyTorch's Module struct to avoid including heavy
+// torch headers in style_pair.h which is compiled by force.cpp and other files.
+namespace torch {
+  namespace jit {
+    namespace script {
+      struct Module;
+    }
+  }
+}
 
 namespace LAMMPS_NS {
 
@@ -36,7 +43,7 @@ class PairBPNNTorch : public Pair {
 
   double cutmax;
 
-  torch::jit::script::Module module;
+  void* module_ptr; // Store the torch::jit::script::Module as void* to hide it from headers
   int module_loaded;
   int nlocal_max;
   int *map;                     // mapping from atom types to BPNN elements
