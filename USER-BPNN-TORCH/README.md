@@ -35,3 +35,14 @@ The plugin will automatically identify whether to use CUDA (if LibTorch is compi
 
 ## Compatibility with BEC Neural Network
 The same pipeline works for `lammps_born.nnp`. The PyTorch module outputs a per-atom scalar value when evaluated, which for the born model corresponds to the effective charge.
+
+## Step 2.5: Build with Make (Alternative to CMake)
+If you hit C++11 ABI mismatch errors via CMake linking, the traditional GNU Makefile build is explicitly configured to work seamlessly with Conda PyTorch.
+
+1. Ensure the `CONDA_PREFIX` variable points to your `bec-gpu` conda environment (activate the conda env).
+2. Install the package using `make yes-USER-BPNN-TORCH`
+3. Compile using the serial standard Make configuration directly:
+   ```bash
+   cd lammps/src
+   make serial -j40
+   ```

@@ -1,0 +1,7 @@
+# Settings that the LAMMPS build will import when this package is installed
+
+TORCH_PATH = $(CONDA_PREFIX)/lib/python3.11/site-packages/torch
+
+bpnn_torch_SYSINC = -I$(TORCH_PATH)/include -I$(TORCH_PATH)/include/torch/csrc/api/include -D_GLIBCXX_USE_CXX11_ABI=0 -std=c++17
+bpnn_torch_SYSLIB = -L$(TORCH_PATH)/lib -Wl,-rpath,$(TORCH_PATH)/lib -ltorch -ltorch_cpu -lc10
+bpnn_torch_SYSPATH =
