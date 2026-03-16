@@ -4,7 +4,6 @@
    Steve Plimpton, sjplimp@sandia.gov
 ------------------------------------------------------------------------- */
 
-#include "pair_bpnn_torch.h"
 #include "atom.h"
 #include "comm.h"
 #include "force.h"
@@ -14,6 +13,7 @@
 #include "neigh_list.h"
 #include "neigh_request.h"
 #include "update.h"
+#include "pair_bpnn_torch.h"
 
 #include <cmath>
 #include <cstdio>
@@ -21,7 +21,9 @@
 #include <cstring>
 #include <vector>
 
-// Include PyTorch headers LAST to avoid namespace collisions with LAMMPS macros
+// PyTorch headers must come after LAMMPS headers to avoid macro conflicts,
+// but they MUST come before the implementation logic of PairBPNNTorch
+// because it dereferences the incomplete struct Module forward-declared in the header.
 #include <torch/torch.h>
 #include <torch/script.h>
 
