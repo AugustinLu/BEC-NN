@@ -4,13 +4,7 @@
    Steve Plimpton, sjplimp@sandia.gov
 ------------------------------------------------------------------------- */
 
-#include <torch/torch.h>
-#include <torch/script.h>
 #include "pair_bpnn_torch.h"
-#include <cmath>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include "atom.h"
 #include "comm.h"
 #include "force.h"
@@ -21,7 +15,15 @@
 #include "neigh_request.h"
 #include "update.h"
 
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <vector>
+
+// Include PyTorch headers LAST to avoid namespace collisions with LAMMPS macros
+#include <torch/torch.h>
+#include <torch/script.h>
 
 using namespace LAMMPS_NS;
 
