@@ -4,9 +4,9 @@
    Steve Plimpton, sjplimp@sandia.gov
 ------------------------------------------------------------------------- */
 
-#include "pair_bpnn_torch.h"
 #include <torch/torch.h>
 #include <torch/script.h>
+#include "pair_bpnn_torch.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
