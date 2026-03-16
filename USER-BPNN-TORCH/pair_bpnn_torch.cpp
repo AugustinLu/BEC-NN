@@ -98,7 +98,8 @@ void PairBPNNTorch::compute(int eflag, int vflag)
   torch::Tensor types_tensor = torch::from_blob(types_vec.data(), {nall}, torch::kInt64).clone();
 
   // Construct edge list (i, j) for neighbors.
-  // We requested a full neighbor list in init_style.
+  // We use the default half list from LAMMPS but mirror the edges
+  // so the BPNN sees the full neighborhood.
   std::vector<int64_t> edge_src;
   std::vector<int64_t> edge_dst;
 
@@ -119,6 +120,9 @@ void PairBPNNTorch::compute(int eflag, int vflag)
       if (rsq < cutmax * cutmax) {
         edge_src.push_back(i);
         edge_dst.push_back(j);
+        // mirror the edge
+        edge_src.push_back(j);
+        edge_dst.push_back(i);
       }
     }
   }
@@ -130,10 +134,13 @@ void PairBPNNTorch::compute(int eflag, int vflag)
   }
 
   // Move to GPU if available (assuming model is on GPU)
-  torch::Device device = module.parameters().begin()->device();
-  coords_tensor = coords_tensor.to(device);
-  types_tensor = types_tensor.to(device);
-  edge_index = edge_index.to(device);
+  auto params_begin = module.parameters().begin();
+  if (params_begin != module.parameters().end()) {
+    torch::Device device = (*params_begin).device();
+    coords_tensor = coords_tensor.to(device);
+    types_tensor = types_tensor.to(device);
+    edge_index = edge_index.to(device);
+  }
 
   // Run PyTorch model
   std::vector<torch::jit::IValue> inputs;
@@ -295,10 +302,9 @@ void PairBPNNTorch::init_style()
   if (force->newton_pair == 0)
     error->all(FLERR,"Pair style bpnn/torch requires newton pair on");
 
-  // We need a full neighbor list
+  // We can use the default half list because we reconstruct the full list
+  // inside compute() or inside the Python script.
   int irequest = neighbor->request(this,instance_me);
-  neighbor->requests[irequest]->half = 0;
-  neighbor->requests[irequest]->full = 1;
 }
 
 /* ---------------------------------------------------------------------- */
