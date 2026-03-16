@@ -13,12 +13,23 @@ python nnp2torch.py lammps_force.nnp lammps_force.pt
 
 ## Step 2: Compile LAMMPS
 
-1. Copy the `USER-BPNN-TORCH` folder into the LAMMPS `src/` directory.
-2. Run `make yes-USER-BPNN-TORCH`.
-3. Link LAMMPS against LibTorch. When using CMake to compile LAMMPS, you need to provide the path to LibTorch:
+To automatically link PyTorch to LAMMPS's core executable using CMake, you must run the included patch script. This script automatically applies the `find_package(Torch)` configuration to LAMMPS's root CMake.
 
+1. Patch LAMMPS with the package:
 ```bash
-cmake -DCMAKE_PREFIX_PATH=/path/to/libtorch -DPKG_USER-BPNN-TORCH=yes ../cmake
+./USER-BPNN-TORCH/patch_lammps.sh /path/to/lammps
+```
+
+2. Enable the package inside LAMMPS `src/`:
+```bash
+cd /path/to/lammps/src
+make yes-USER-BPNN-TORCH
+```
+
+3. Configure CMake with the path to PyTorch:
+```bash
+cd ../build
+cmake ../cmake -DCMAKE_PREFIX_PATH=`python -c 'import torch;print(torch.utils.cmake_prefix_path)'`
 make -j
 ```
 
@@ -35,14 +46,3 @@ The plugin will automatically identify whether to use CUDA (if LibTorch is compi
 
 ## Compatibility with BEC Neural Network
 The same pipeline works for `lammps_born.nnp`. The PyTorch module outputs a per-atom scalar value when evaluated, which for the born model corresponds to the effective charge.
-
-## Step 2.5: Build with Make (Alternative to CMake)
-If you hit C++11 ABI mismatch errors via CMake linking, the traditional GNU Makefile build is explicitly configured to work seamlessly with Conda PyTorch.
-
-1. Ensure the `CONDA_PREFIX` variable points to your `bec-gpu` conda environment (activate the conda env).
-2. Install the package using `make yes-USER-BPNN-TORCH`
-3. Compile using the serial standard Make configuration directly:
-   ```bash
-   cd lammps/src
-   make serial -j40
-   ```
