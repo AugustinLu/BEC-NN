@@ -36,8 +36,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Apply include and compile options explicitly only to the pair style source
 # file to prevent PyTorch's heavy macros from polluting LAMMPS internal headers
 # (like memory.h and force.h) and breaking the global compiler.
-set_property(SOURCE \${CMAKE_CURRENT_SOURCE_DIR}/src/pair_bpnn_torch.cpp APPEND PROPERTY INCLUDE_DIRECTORIES \${TORCH_INCLUDE_DIRS})
-set_source_files_properties(\${CMAKE_CURRENT_SOURCE_DIR}/src/pair_bpnn_torch.cpp PROPERTIES COMPILE_FLAGS \"\${TORCH_CXX_FLAGS}\")
+set_property(SOURCE \${LAMMPS_SOURCE_DIR}/src/pair_bpnn_torch.cpp APPEND PROPERTY INCLUDE_DIRECTORIES \${TORCH_INCLUDE_DIRS})
+set_source_files_properties(\${LAMMPS_SOURCE_DIR}/src/pair_bpnn_torch.cpp PROPERTIES COMPILE_FLAGS \"\${TORCH_CXX_FLAGS}\")
 
 # Inject PyTorch libraries into the execution target (the 'lmp' binary)
 # and the shared library target ('liblammps.so') without propagating include paths.
@@ -52,11 +52,11 @@ endif()
 # Since we don't have a formal FindPackage configuration module inside cmake/Modules/,
 # CMake will ignore the package file regardless of 'make yes-USER-BPNN-TORCH'.
 # We explicitly append the file to LAMMPS' global compilation sources to guarantee inclusion.
-list(APPEND LAMMPS_SOURCES \${CMAKE_CURRENT_SOURCE_DIR}/src/pair_bpnn_torch.cpp)
+list(APPEND LAMMPS_SOURCES \${LAMMPS_SOURCE_DIR}/src/pair_bpnn_torch.cpp)
 
 # And inject the pair style into the generated style_pair.h header
 # so LAMMPS registers the PairBPNNTorch class globally at runtime!
-file(APPEND \${CMAKE_CURRENT_BINARY_DIR}/styles/style_pair.h \"#include \\\"\${CMAKE_CURRENT_SOURCE_DIR}/src/pair_bpnn_torch.h\\\"\\n\")
+file(APPEND \${CMAKE_CURRENT_BINARY_DIR}/styles/style_pair.h \"#include \\\"\${LAMMPS_SOURCE_DIR}/src/pair_bpnn_torch.h\\\"\\n\")
 # -----------------------------------------------
 "
 
