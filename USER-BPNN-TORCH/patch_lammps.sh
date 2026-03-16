@@ -33,18 +33,21 @@ endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-if(TARGET lammps)
-  target_include_directories(lammps PUBLIC \${TORCH_INCLUDE_DIRS})
-  target_link_libraries(lammps PUBLIC \${TORCH_LIBRARIES})
-  target_compile_options(lammps PUBLIC \${TORCH_CXX_FLAGS})
-endif()
+# Apply include and compile options explicitly only to the pair style source
+# file to prevent PyTorch's heavy macros from polluting LAMMPS internal headers
+# (like memory.h and force.h) and breaking the global compiler.
+set_property(SOURCE \${CMAKE_CURRENT_SOURCE_DIR}/src/pair_bpnn_torch.cpp APPEND PROPERTY INCLUDE_DIRECTORIES \${TORCH_INCLUDE_DIRS})
+set_source_files_properties(\${CMAKE_CURRENT_SOURCE_DIR}/src/pair_bpnn_torch.cpp PROPERTIES COMPILE_FLAGS \"\${TORCH_CXX_FLAGS}\")
 
-if(TARGET lmp)
-  target_include_directories(lmp PUBLIC \${TORCH_INCLUDE_DIRS})
-  target_link_libraries(lmp PUBLIC \${TORCH_LIBRARIES})
-  target_compile_options(lmp PUBLIC \${TORCH_CXX_FLAGS})
-endif()
+# Inject PyTorch libraries into the execution target (the 'lmp' binary)
+# and the shared library target ('liblammps.so') without propagating include paths.
+set(CMAKE_EXE_LINKER_FLAGS \"\${CMAKE_EXE_LINKER_FLAGS} -Wl,-rpath,\${TORCH_INSTALL_PREFIX}/lib -L\${TORCH_INSTALL_PREFIX}/lib -ltorch -ltorch_cpu -lc10\")
+set(CMAKE_SHARED_LINKER_FLAGS \"\${CMAKE_SHARED_LINKER_FLAGS} -Wl,-rpath,\${TORCH_INSTALL_PREFIX}/lib -L\${TORCH_INSTALL_PREFIX}/lib -ltorch -ltorch_cpu -lc10\")
 
+if(torch_cuda_FOUND OR TORCH_CUDA_LIBRARIES)
+  set(CMAKE_EXE_LINKER_FLAGS \"\${CMAKE_EXE_LINKER_FLAGS} -ltorch_cuda -lcudart\")
+  set(CMAKE_SHARED_LINKER_FLAGS \"\${CMAKE_SHARED_LINKER_FLAGS} -ltorch_cuda -lcudart\")
+endif()
 # -----------------------------------------------
 "
 
