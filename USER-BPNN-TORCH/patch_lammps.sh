@@ -53,6 +53,10 @@ endif()
 # CMake will ignore the package file regardless of 'make yes-USER-BPNN-TORCH'.
 # We explicitly append the file to LAMMPS' global compilation sources to guarantee inclusion.
 list(APPEND LAMMPS_SOURCES \${CMAKE_CURRENT_SOURCE_DIR}/src/pair_bpnn_torch.cpp)
+
+# And inject the pair style into the generated style_pair.h header
+# so LAMMPS registers the PairBPNNTorch class globally at runtime!
+file(APPEND \${CMAKE_CURRENT_BINARY_DIR}/styles/style_pair.h \"#include \\\"../pair_bpnn_torch.h\\\"\\n\")
 # -----------------------------------------------
 "
 
