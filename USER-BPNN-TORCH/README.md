@@ -35,6 +35,7 @@ conda install mkl-include -c defaults
 ```bash
 cd ../build
 cmake ../cmake \
+      -DPKG_USER-BPNN-TORCH=yes \
       -DCMAKE_PREFIX_PATH=`python -c 'import torch;print(torch.utils.cmake_prefix_path)'` \
       -DMKL_INCLUDE_DIR=$CONDA_PREFIX/include
 make -j
