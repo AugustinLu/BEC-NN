@@ -25,6 +25,7 @@
 #include "neigh_list.h"
 #include "neigh_request.h"
 #include "force.h"
+#include "utils.h"
 #include "comm.h"
 #include "memory.h"
 #include "error.h"
@@ -1452,9 +1453,7 @@ void PairNNP3v_vf::init_style()
 
   // need a full neighbor list
 
-  int irequest = neighbor->request(this,instance_me);
-  neighbor->requests[irequest]->half = 0;
-  neighbor->requests[irequest]->full = 1;
+  neighbor->add_request(this, NeighConst::REQ_FULL);
 
   arraynnp();
 
@@ -1488,7 +1487,7 @@ void PairNNP3v_vf::read_file(char *file)
 
   FILE *fp;
   if (comm->me == 0) {
-    fp = force->open_potential(file);
+    fp = utils::open_potential(file, lmp, nullptr);
     if (fp == NULL) {
       char str[128];
       snprintf(str,128,"Cannot open NNP potential file %s",file);
@@ -1519,7 +1518,7 @@ void PairNNP3v_vf::read_file(char *file)
     MPI_Bcast(sen,ns,MPI_CHAR,0,world);
 
     if ((mojiretsu = strchr(sen,'#'))) *mojiretsu = '\0';
-    nsuji = atom->count_words(sen);
+    nsuji = utils::count_words(sen);
     // nwords = # of words per line
     if (nsuji == 0) continue;
 
@@ -1782,7 +1781,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2*g_a[0]) {
           ns = strlen(sen2);
@@ -1798,7 +1797,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2*g_a[0]+1 ];
         nsuji = 0;
@@ -1826,7 +1825,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2*g_a[1]) {
           ns = strlen(sen2);
@@ -1842,7 +1841,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2*g_a[1]+1 ];
         nsuji = 0;
@@ -1870,7 +1869,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2*g_a[2]) {
           ns = strlen(sen2);
@@ -1886,7 +1885,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2*g_a[2]+1 ];
         nsuji = 0;
@@ -1914,7 +1913,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_a[3]) {
           ns = strlen(sen2);
@@ -1930,7 +1929,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_a[3]+1 ];
         nsuji = 0;
@@ -1962,7 +1961,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_a[4]) {
           ns = strlen(sen2);
@@ -1978,7 +1977,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_a[4]+1 ];
         nsuji = 0;
@@ -2010,7 +2009,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_a[5]) {
           ns = strlen(sen2);
@@ -2026,7 +2025,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_a[5]+1 ];
         nsuji = 0;
@@ -2058,7 +2057,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_a[6]) {
           ns = strlen(sen2);
@@ -2074,7 +2073,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_a[6]+1 ];
         nsuji = 0;
@@ -2106,7 +2105,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_a[7]) {
           ns = strlen(sen2);
@@ -2122,7 +2121,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_a[7]+1 ];
         nsuji = 0;
@@ -2154,7 +2153,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_a[8]) {
           ns = strlen(sen2);
@@ -2170,7 +2169,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_a[8]+1 ];
         nsuji = 0;
@@ -2202,7 +2201,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2*g_b[0]) {
           ns = strlen(sen2);
@@ -2218,7 +2217,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2*g_b[0]+1 ];
         nsuji = 0;
@@ -2246,7 +2245,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2*g_b[1]) {
           ns = strlen(sen2);
@@ -2262,7 +2261,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2*g_b[1]+1 ];
         nsuji = 0;
@@ -2290,7 +2289,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2*g_b[2]) {
           ns = strlen(sen2);
@@ -2306,7 +2305,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2*g_b[2]+1 ];
         nsuji = 0;
@@ -2334,7 +2333,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_b[3]) {
           ns = strlen(sen2);
@@ -2350,7 +2349,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_b[3]+1 ];
         nsuji = 0;
@@ -2382,7 +2381,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_b[4]) {
           ns = strlen(sen2);
@@ -2398,7 +2397,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_b[4]+1 ];
         nsuji = 0;
@@ -2430,7 +2429,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_b[5]) {
           ns = strlen(sen2);
@@ -2446,7 +2445,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_b[5]+1 ];
         nsuji = 0;
@@ -2478,7 +2477,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_b[6]) {
           ns = strlen(sen2);
@@ -2494,7 +2493,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_b[6]+1 ];
         nsuji = 0;
@@ -2526,7 +2525,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_b[7]) {
           ns = strlen(sen2);
@@ -2542,7 +2541,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_b[7]+1 ];
         nsuji = 0;
@@ -2574,7 +2573,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_b[8]) {
           ns = strlen(sen2);
@@ -2590,7 +2589,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_b[8]+1 ];
         nsuji = 0;
@@ -2622,7 +2621,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2*g_c[0]) {
           ns = strlen(sen2);
@@ -2638,7 +2637,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2*g_c[0]+1 ];
         nsuji = 0;
@@ -2666,7 +2665,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2*g_c[1]) {
           ns = strlen(sen2);
@@ -2682,7 +2681,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2*g_c[1]+1 ];
         nsuji = 0;
@@ -2710,7 +2709,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2*g_c[2]) {
           ns = strlen(sen2);
@@ -2726,7 +2725,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2*g_c[2]+1 ];
         nsuji = 0;
@@ -2754,7 +2753,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_c[3]) {
           ns = strlen(sen2);
@@ -2770,7 +2769,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_c[3]+1 ];
         nsuji = 0;
@@ -2802,7 +2801,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_c[4]) {
           ns = strlen(sen2);
@@ -2818,7 +2817,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_c[4]+1 ];
         nsuji = 0;
@@ -2850,7 +2849,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_c[5]) {
           ns = strlen(sen2);
@@ -2866,7 +2865,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_c[5]+1 ];
         nsuji = 0;
@@ -2898,7 +2897,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_c[6]) {
           ns = strlen(sen2);
@@ -2914,7 +2913,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_c[6]+1 ];
         nsuji = 0;
@@ -2946,7 +2945,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_c[7]) {
           ns = strlen(sen2);
@@ -2962,7 +2961,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_c[7]+1 ];
         nsuji = 0;
@@ -2994,7 +2993,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 4*g_c[8]) {
           ns = strlen(sen2);
@@ -3010,7 +3009,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 4*g_c[8]+1 ];
         nsuji = 0;
@@ -3044,7 +3043,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3060,7 +3059,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3087,7 +3086,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3103,7 +3102,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3130,7 +3129,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3146,7 +3145,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3173,7 +3172,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3189,7 +3188,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3216,7 +3215,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3232,7 +3231,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3259,7 +3258,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3275,7 +3274,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3302,7 +3301,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3318,7 +3317,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3345,7 +3344,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3361,7 +3360,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3388,7 +3387,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3404,7 +3403,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3431,7 +3430,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3447,7 +3446,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3474,7 +3473,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3490,7 +3489,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3517,7 +3516,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3533,7 +3532,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3560,7 +3559,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3576,7 +3575,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3603,7 +3602,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3619,7 +3618,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3646,7 +3645,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3662,7 +3661,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3689,7 +3688,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3705,7 +3704,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3732,7 +3731,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3748,7 +3747,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3775,7 +3774,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3791,7 +3790,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3818,7 +3817,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3834,7 +3833,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3861,7 +3860,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3877,7 +3876,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3904,7 +3903,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3920,7 +3919,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3948,7 +3947,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -3964,7 +3963,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -3991,7 +3990,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4007,7 +4006,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4034,7 +4033,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4050,7 +4049,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4077,7 +4076,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4093,7 +4092,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4120,7 +4119,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4136,7 +4135,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4163,7 +4162,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4179,7 +4178,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4206,7 +4205,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4222,7 +4221,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4249,7 +4248,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4265,7 +4264,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4292,7 +4291,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4308,7 +4307,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4335,7 +4334,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4351,7 +4350,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4378,7 +4377,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4394,7 +4393,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4421,7 +4420,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4437,7 +4436,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4464,7 +4463,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4480,7 +4479,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4507,7 +4506,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4523,7 +4522,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4550,7 +4549,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4566,7 +4565,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4593,7 +4592,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4609,7 +4608,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4636,7 +4635,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4652,7 +4651,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4679,7 +4678,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4695,7 +4694,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4722,7 +4721,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4738,7 +4737,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4765,7 +4764,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4781,7 +4780,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4808,7 +4807,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4824,7 +4823,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4851,7 +4850,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4867,7 +4866,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4894,7 +4893,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4910,7 +4909,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4937,7 +4936,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4953,7 +4952,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -4980,7 +4979,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -4996,7 +4995,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -5023,7 +5022,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -5039,7 +5038,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -5066,7 +5065,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -5082,7 +5081,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -5109,7 +5108,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -5125,7 +5124,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -5152,7 +5151,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -5168,7 +5167,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -5195,7 +5194,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -5211,7 +5210,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -5238,7 +5237,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -5254,7 +5253,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -5281,7 +5280,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -5297,7 +5296,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -5324,7 +5323,7 @@ void PairNNP3v_vf::read_file(char *file)
         MPI_Bcast(&ns,1,MPI_INT,0,world);
         MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
         if ((moji = strchr(sen2,'#'))) *moji = '\0';
-        nsuji = atom->count_words(sen2);
+        nsuji = utils::count_words(sen2);
         if (nsuji == 0) continue;
         while (nsuji < 2) {
           ns = strlen(sen2);
@@ -5340,7 +5339,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
         }
         char **suji = new char*[ 2+1 ];
         nsuji = 0;
@@ -5372,7 +5371,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
           if (nsuji == 0) continue;
           while (nsuji < 2) {
             ns = strlen(sen2);
@@ -5388,7 +5387,7 @@ void PairNNP3v_vf::read_file(char *file)
             MPI_Bcast(&ns,1,MPI_INT,0,world);
             MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
             if ((moji = strchr(sen2,'#'))) *moji = '\0';
-            nsuji = atom->count_words(sen2);
+            nsuji = utils::count_words(sen2);
           }
           char **suji = new char*[ 2+1 ];
           nsuji = 0;
@@ -5424,7 +5423,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
           if (nsuji == 0) continue;
           while (nsuji < 2) {
             ns = strlen(sen2);
@@ -5440,7 +5439,7 @@ void PairNNP3v_vf::read_file(char *file)
             MPI_Bcast(&ns,1,MPI_INT,0,world);
             MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
             if ((moji = strchr(sen2,'#'))) *moji = '\0';
-            nsuji = atom->count_words(sen2);
+            nsuji = utils::count_words(sen2);
           }
           char **suji = new char*[ 2+1 ];
           nsuji = 0;
@@ -5476,7 +5475,7 @@ void PairNNP3v_vf::read_file(char *file)
           MPI_Bcast(&ns,1,MPI_INT,0,world);
           MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
           if ((moji = strchr(sen2,'#'))) *moji = '\0';
-          nsuji = atom->count_words(sen2);
+          nsuji = utils::count_words(sen2);
           if (nsuji == 0) continue;
           while (nsuji < 2) {
             ns = strlen(sen2);
@@ -5492,7 +5491,7 @@ void PairNNP3v_vf::read_file(char *file)
             MPI_Bcast(&ns,1,MPI_INT,0,world);
             MPI_Bcast(sen2,ns,MPI_CHAR,0,world);
             if ((moji = strchr(sen2,'#'))) *moji = '\0';
-            nsuji = atom->count_words(sen2);
+            nsuji = utils::count_words(sen2);
           }
           char **suji = new char*[ 2+1 ];
           nsuji = 0;
