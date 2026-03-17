@@ -46,7 +46,7 @@ make -j
 Modify your LAMMPS script to load the `.pt` file:
 
 ```lammps
-pair_style bpnn/torch
+pair_style bpnn_torch
 pair_coeff * * lammps_force.pt Zr O
 ```
 

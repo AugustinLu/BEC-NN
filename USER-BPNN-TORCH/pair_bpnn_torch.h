@@ -6,7 +6,7 @@
 
 #ifdef PAIR_CLASS
 
-PairStyle(bpnn/torch,PairBPNNTorch)
+PairStyle(bpnn_torch,PairBPNNTorch)
 
 #else
 

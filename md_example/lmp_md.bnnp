@@ -8,9 +8,9 @@ read_data       initial.lammps
 
 # == Interatomic Potential ===
 
-pair_style hybrid/overlay nnp2v nnp2v_vf # 2元系2v 3元系3v tabun
-pair_coeff * * nnp2v lammps_force.nnp Zr O # 順番を変えると逆になるので注意
-pair_coeff * * nnp2v_vf lammps_born.nnp Zr O
+pair_style hybrid/overlay bpnn_torch bpnn_torch
+pair_coeff * * bpnn_torch 1 lammps_force.pt Zr O
+pair_coeff * * bpnn_torch 2 lammps_born.pt Zr O
 
 neighbor 2.0 bin # default: 2.0
 neigh_modify    every 1 delay 0 check yes # 毎ステップ近接リストを更新
