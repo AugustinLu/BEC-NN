@@ -1,0 +1,33 @@
+# == Initialize ===
+clear
+units        metal
+atom_style    atomic
+
+boundary        p p p
+read_data       initial.lammps
+
+# == Interatomic Potential ===
+
+pair_style hybrid/overlay bpnn/torch bpnn/torch
+pair_coeff * * bpnn/torch 1 lammps_force.pt Zr O
+pair_coeff * * bpnn/torch 2 lammps_born.pt Zr O
+
+neighbor 2.0 bin # default: 2.0
+neigh_modify    every 1 delay 0 check yes # 毎ステップ近接リストを更新
+
+# == Equilibration ===
+
+timestep 0.001 # 1 fs
+
+variable set_temp equal 1500.0 # 温度設定
+variable record_interval equal 100 # 記録間隔(steps)
+
+velocity    all create \${set_temp} 1209 mom yes rot no # シード値 case1:87287or1234 case2:1209 case3:0923
+
+thermo_style custom step temp epair emol pe etotal press vol
+thermo 100
+
+fix zero_angular_momentum all momentum 1000 linear 1 1 1 angular
+fix bath all npt temp \${set_temp} \${set_temp} 0.01 iso 1.0 1.0 0.1
+
+run 100000
