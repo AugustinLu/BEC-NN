@@ -50,9 +50,10 @@ endif()
 # If we do not, CMake will entirely ignore the file during execution!
 list(APPEND LAMMPS_SOURCES ${LAMMPS_SOURCE_DIR}/src/USER-BPNN-TORCH/pair_bpnn_torch.cpp)
 
-# We must append the header manually so the generic style_pair.h
-# automatically recognizes the Pair Style identifier
-file(APPEND ${CMAKE_CURRENT_BINARY_DIR}/styles/style_pair.h "#include \"../USER-BPNN-TORCH/pair_bpnn_torch.h\"\n")
 CMAKE_SCRIPT
+
+# Run LAMMPS' native style generator to parse pair_bpnn_torch.h correctly
+cd $LAMMPS_DIR/src
+./Make.sh styles
 
 echo "Patch successful! Proceed with standard CMake configuration!"
