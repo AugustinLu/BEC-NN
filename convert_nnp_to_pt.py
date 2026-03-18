@@ -203,22 +203,11 @@ class ElementMLP(nn.Module):
         self.register_buffer('mins', torch.tensor(mins, dtype=torch.float32))
         self.register_buffer('maxs', torch.tensor(maxs, dtype=torch.float32))
 
-        # We also need to correct the g5 values before scaling (the C++ code multiplies g5 by 2^(1-zeta))
-        # We will embed this logic into the model.
-        # However, looking at the code, it multiplies g5_a_aa by `pow(2.0, 1.0 - zeta)`. We should do this dynamically or statically.
-        # Since zeta is fixed per symmetry function, we can precalculate the multipliers.
-        g5_mults = []
-        # g2 has no multiplier
-        g5_mults.extend([1.0] * (len(params['g2_a_min']) + len(params['g2_b_min'])))
-        for g5 in params['g5_aa']: g5_mults.append(2.0 ** (1.0 - g5[2])) # g5[2] is zeta
-        for g5 in params['g5_ab']: g5_mults.append(2.0 ** (1.0 - g5[2]))
-        for g5 in params['g5_bb']: g5_mults.append(2.0 ** (1.0 - g5[2]))
-
-        self.register_buffer('g5_mults', torch.tensor(g5_mults, dtype=torch.float32))
-
     def forward(self, x):
         # x shape: (N, num_symm_funcs)
-        x = x * self.g5_mults
+        # Note: C++ already pre-multiplies g5 values by 2^(1-zeta) before passing to PyTorch.
+        # It also does this to the spatial derivatives, meaning PyTorch should NOT
+        # double-apply this multiplier to avoid incorrectly squaring the constant.
         x_scaled = (2.0 * (x - self.mins)) / (self.maxs - self.mins) - 1.0
         return self.mlp(x_scaled)
 
