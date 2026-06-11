@@ -12,7 +12,7 @@ This repository contains:
 If you use the code, models, or dataset in this repository, please cite the corresponding paper:
 
 **Study of the ion mobility in defect-laden ZrO₂ under an electric field using neural network with predictions for Born effective charges** Anh Khoa Augustin Lu, Naoki Maekawa, Akane Ikeda, Koji Shimizu, Hiroshi Masuda, Hidehiro Yoshida, and Satoshi Watanabe.  
-*Physical Review Materials* (Accepted May 4, 2026).  
+*Physical Review Materials* **10**, 066001 (2026).
 DOI: [10.1103/jcsd-dbl2](https://doi.org/10.1103/jcsd-dbl2)
 
 ### BibTeX
@@ -22,10 +22,13 @@ DOI: [10.1103/jcsd-dbl2](https://doi.org/10.1103/jcsd-dbl2)
   title = {Study of the ion mobility in defect-laden {ZrO$_2$} under an electric field using neural network with predictions for Born effective charges},
   author = {Lu, Anh Khoa Augustin and Maekawa, Naoki and Ikeda, Akane and Shimizu, Koji and Masuda, Hiroshi and Yoshida, Hidehiro and Watanabe, Satoshi},
   journal = {Physical Review Materials},
+  volume = {10},
+  number = {6},
+  pages = {066001},
   year = {2026},
+  month = {Jun},
   doi = {10.1103/jcsd-dbl2},
-  url = {https://doi.org/10.1103/jcsd-dbl2},
-  note = {Accepted May 4, 2026}
+  url = {https://doi.org/10.1103/jcsd-dbl2}
 }
 ```
 
