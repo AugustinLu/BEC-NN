@@ -45,4 +45,48 @@ Anh Khoa Augustin Lu — lu.augustin@nims.go.jp
 
 GitHub: https://github.com/AugustinLu 
 
-Issue tracker: https://github.com/AugustinLu/BEC-NN/issues 
+Issue tracker: https://github.com/AugustinLu/BEC-NN/issues
+### Configuration (`input.yaml`)
+
+To train the models using your data (`train.xyz`, `validation.xyz`, `test.xyz`), create an `input.yaml` file:
+
+```yaml
+data:
+  train: "train.xyz"
+  val: "validation.xyz"
+  test: "test.xyz"
+
+model:
+  elements: ["Zr", "O"]
+  rc: 7.0
+  g2_parameters:
+    "Zr_O":
+      - {eta: 0.05, rs: 0.0}
+  g5_parameters:
+    "Zr_O_O":
+      - {eta: 0.01, zeta: 1.0, lambda: 1.0}
+  hidden_layers: [20, 20]
+
+training:
+  batch_size: 16
+  learning_rate: 0.001
+  max_epochs: 100
+```
+
+### Running the Training
+
+Run the training pipeline with:
+```bash
+python3 -m bpnn_torch.train --config input.yaml
+```
+
+The script parses the `param_nnp.dat` to extract the G2 and G5 symmetry function configurations, builds the models, and loads the `.xyz` data via ASE. It minimizes the Mean Squared Error (MSE) against the energy/forces targets for the first model, and against the `born_effective_charges` arrays for the second model.
+
+**Outputs:**
+When complete, the pipeline will output two exported TorchScript files:
+- `lammps_force.pt`
+- `lammps_born.pt`
+
+### ASE Calculator
+
+The easiest way to integrate the output `.pt` models into molecular dynamics is by creating a custom ASE Calculator that loads the TorchScript model. This allows running structural relaxations and `ase.md` simulations entirely in Python before diving into LAMMPS C++ APIs. The base `train.py` module exposes a `create_ase_calculator` stub to guide this integration.
